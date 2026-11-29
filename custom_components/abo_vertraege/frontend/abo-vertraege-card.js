@@ -1,7 +1,7 @@
 // Abos & Verträge – Karte zur Integration abo_vertraege.
 // Liste mit Häkchen "gekündigt", Summe, Filter, Neu anlegen und Bearbeiten in der Zeile.
 // Daten liegen in einer To-do-Liste; "completed" bedeutet hier "bereits gekündigt".
-const ABO_ARTEN = ["Abo", "Verein", "Versicherung", "Strom/Gas", "Handy/Internet", "Haus", "Sonstiges"];
+const ABO_ARTEN = ["Abo", "Haus", "Steuern/Abgaben", "Strom/Gas/Wasser", "Telefon/Handy/Internet", "Verein", "Versicherung", "Sonstiges"];
 const ABO_ABR = { monatlich: 12, "vierteljährlich": 4, "halbjährlich": 2, "jährlich": 1 };
 const ABO_VERL = ["Nein", "1 Monat", "3 Monate", "6 Monate", "12 Monate", "24 Monate"];
 const NEU = "__neu__";

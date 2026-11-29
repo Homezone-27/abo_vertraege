@@ -31,6 +31,7 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 STORAGE_VERSION = 1
+ART_UMBENANNT = {"Strom/Gas": "Strom/Gas/Wasser", "Handy/Internet": "Telefon/Handy/Internet"}
 
 
 def _als_datum(wert) -> date | None:
@@ -111,6 +112,17 @@ class AboManager:
     async def async_load(self) -> None:
         daten = await self.store.async_load() or {}
         self.items = [_item_aus_dict(d) for d in daten.get("items", [])]
+        # Umbenannte Arten (ab 1.1.0) in bestehenden Einträgen nachziehen
+        geaendert = False
+        for item in self.items:
+            text = item.description or ""
+            for alt, neu in ART_UMBENANNT.items():
+                if text == alt or text.startswith(alt + " · "):
+                    item.description = neu + text[len(alt):]
+                    geaendert = True
+                    break
+        if geaendert:
+            await self._async_save()
 
     async def _async_save(self) -> None:
         await self.store.async_save({"items": [_item_als_dict(i) for i in self.items]})
