@@ -75,6 +75,14 @@ Mehrere Listen sind möglich (z. B. eine private und eine für den Verein) – e
 
 Die Karte wird von der Integration selbst bereitgestellt – eine Ressource unter *Dashboards* ist **nicht** nötig.
 
+> **Wichtig:** Die Karte steht erst zur Verfügung, wenn die Integration unter *Einstellungen → Geräte & Dienste* **hinzugefügt** wurde. Reihenfolge:
+> 1. Über HACS installieren
+> 2. Home Assistant **neu starten**
+> 3. *Integration hinzufügen* → „Abos & Verträge“ einrichten
+> 4. Browser mit **Strg+Umschalt+R** hart neu laden (Companion App: Frontend-Cache zurücksetzen)
+>
+> Meldet das Dashboard *„Custom element doesn't exist: abo-vertraege-card“*, fehlt einer dieser Schritte.
+
 Dashboard bearbeiten → **Karte hinzufügen** → nach „Abos & Verträge“ suchen, oder im Code-Editor:
 
 ```yaml
@@ -161,6 +169,7 @@ Gespeichert wird alles lokal in Home Assistant (`/config/.storage/`) und ist in 
 
 **Die Karte erscheint nicht in der Kartenauswahl.**
 Nach Installation oder Update Home Assistant neu starten und die Seite mit Strg+F5 neu laden. In der Companion App: *Einstellungen → Companion App → Frontend-Cache zurücksetzen*.
+Prüfen, ob die Integration unter *Geräte & Dienste* eingerichtet ist – ohne eingerichtete Integration wird die Karte nicht geladen. Test: `http://<home-assistant>:8123/abo_vertraege/abo-vertraege-card.js` im Browser öffnen. Erscheint Programmcode, liegt es nur am Browser-Cache; bei „404“ läuft die Integration nicht.
 
 **Es kommen keine Erinnerungen.**
 Unter *Konfigurieren* prüfen, ob ein Benachrichtigungsziel gewählt ist, und mit der Aktion `abo_vertraege.jetzt_pruefen` testen. Ohne Ziel landen die Erinnerungen unter *Benachrichtigungen* in Home Assistant. Erinnert wird nur an den eingestellten Tagen – nicht an jedem Tag dazwischen.
