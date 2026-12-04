@@ -126,7 +126,7 @@ teil: liste
 | Feld | Bedeutung |
 |---|---|
 | **Name** | Bezeichnung, z. B. „Netflix“ oder „Kfz-Versicherung“ |
-| **Art** | Abo, Haus, Steuern/Abgaben, Strom/Gas/Wasser, Telefon/Handy/Internet, Verein, Versicherung, Sonstiges – für Filter und Übersicht |
+| **Art** | Abo, Haus, Kredit, Steuern/Abgaben, Strom/Gas/Wasser, Telefon/Handy/Internet, Verein, Versicherung, Sonstiges – für Filter und Übersicht |
 | **Person** | Wem der Vertrag gehört – steht auch im Titel der Erinnerung |
 | **Preis** + **Abrechnung** | Betrag pro Abrechnungszeitraum (monatlich, vierteljährlich, halbjährlich, jährlich). Daraus entsteht die Summe pro Monat und Jahr. |
 | **Laufzeitende** | Bis wann der Vertrag aktuell läuft |
