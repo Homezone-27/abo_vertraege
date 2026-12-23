@@ -19,6 +19,7 @@ class AboVertraegeCard extends HTMLElement {
     this._filter = "Alle";
     this._filterArt = "Alle";
     this._sort = "Ende";
+    this._zeigArchiv = false;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     if (this._sub) this._unsubscribe();
     if (this._hass) this._subscribe();
@@ -166,6 +167,10 @@ class AboVertraegeCard extends HTMLElement {
       return true;
     });
   }
+  // Gekündigt und Laufzeitende vorbei: aus der Liste ausgeblendet, unten aufklappbar
+  _istArchiv(i) {
+    return i.status === "completed" && !!i.due && this._days(i.due) < 0;
+  }
   _buttons(liste, aktiv, aktion) {
     return liste.map((n) => `<button class="${n === aktiv ? "primary" : ""}" data-a="${aktion}" data-f="${this._esc(n)}">${this._esc(n)}</button>`).join("");
   }
@@ -305,11 +310,16 @@ class AboVertraegeCard extends HTMLElement {
     if (!fz.includes("sortierung")) this._sort = "Ende";
     const active = this.shadowRoot.activeElement;
     if (active && (active.tagName === "SELECT" || (active.tagName === "INPUT" && active.type !== "checkbox"))) return;
-    const rows = this._sorted().map((i) => this._row(i)).join("");
+    const alle = this._sorted();
+    const rows = alle.filter((i) => !this._istArchiv(i)).map((i) => this._row(i)).join("");
+    const alt = alle.filter((i) => this._istArchiv(i));
+    const archiv = alt.length
+      ? `<div class="archiv"><button data-a="archiv" aria-expanded="${this._zeigArchiv}">${this._zeigArchiv ? "▾ Abgelaufene ausblenden" : "▸ Abgelaufene anzeigen"} (${alt.length})</button></div>${this._zeigArchiv ? alt.map((i) => this._row(i)).join("") : ""}`
+      : "";
     const titelHtml = this._config.title ? `<div class="title">${this._esc(this._config.title)}</div>` : "";
     const teil = this._config.teil || "beide";
     const neu = teil === "liste" ? "" : this._neuFormular();
-    const liste = teil === "formular" ? "" : `<ha-card class="liste">${titelHtml}${this._error && teil === "liste" ? `<div class="err">${this._esc(this._error)}</div>` : ""}${this._filterBar()}${this._summe()}${rows || `<div class="empty">Noch keine Einträge</div>`}</ha-card>`;
+    const liste = teil === "formular" ? "" : `<ha-card class="liste">${titelHtml}${this._error && teil === "liste" ? `<div class="err">${this._esc(this._error)}</div>` : ""}${this._filterBar()}${this._summe()}${rows || `<div class="empty">${alt.length ? "Keine laufenden Einträge" : "Noch keine Einträge"}</div>`}${archiv}</ha-card>`;
     this.shadowRoot.innerHTML = `<style>
       :host{display:block}
       .liste{padding:12px 16px}
@@ -354,6 +364,7 @@ class AboVertraegeCard extends HTMLElement {
       .edit input,.edit select{font:inherit;font-size:14px;padding:6px;border:1px solid var(--divider-color);border-radius:6px;background:transparent;color:var(--primary-text-color)}
       .edit select option{color:#111;background:#fff}
       .frist{width:70px}
+      .archiv{padding:12px 0;border-top:1px solid var(--divider-color)}
       .empty,.err{padding:16px 0;color:var(--secondary-text-color)}.err{color:var(--error-color,#c62828)}
       @media(max-width:700px){.row{grid-template-columns:auto 1fr auto}.date,.status{grid-column:2/4}.date{display:flex;gap:8px}}
     </style>${neu}${liste}`;
@@ -379,6 +390,10 @@ class AboVertraegeCard extends HTMLElement {
       if (a === "filter") this._filter = el.dataset.f;
       else if (a === "filterArt") this._filterArt = el.dataset.f;
       else this._sort = el.dataset.f;
+      this._edit = null;
+      this._render();
+    } else if (a === "archiv") {
+      this._zeigArchiv = !this._zeigArchiv;
       this._edit = null;
       this._render();
     } else if (a === "toggle" && item) {
