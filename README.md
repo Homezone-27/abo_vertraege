@@ -95,6 +95,8 @@ Sie besteht aus zwei Teilen:
 - **Neuer Eintrag** – Formular mit Name, Art, Person, Preis, Abrechnung, Laufzeitende, Kündigungsfrist und Verlängerung, darunter „Eintrag speichern“
 - **Liste** – Summe pro Monat und Jahr, Filterzeilen, alle Einträge mit Status (z. B. „Noch 23 Tage zum Kündigen“, „Heute kündigen“, „Verlängert sich am …“), Häkchen **gekündigt** und Knopf **Ändern** zum Bearbeiten oder Löschen
 
+Sobald mindestens ein Eintrag als gekündigt abgehakt ist, erscheint über der Liste zusätzlich die Zeile **Status**: **Laufend** (Voreinstellung, alles außer Abgelaufenem), **Gekündigt** (gekündigt, läuft aber noch) und **Abgelaufen** (gekündigt und Laufzeitende vorbei). Sie lässt sich mit Person und Art kombinieren und ist unabhängig von den eingestellten Filterzeilen.
+
 ### Optionen der Karte
 
 | Option | Bedeutung |
@@ -141,7 +143,7 @@ Aus Laufzeitende und Frist berechnet die Integration den **letzten Kündigungsta
 - **Täglich zur eingestellten Uhrzeit:** Für jeden offenen Eintrag wird geprüft, ob heute einer der Erinnerungstage ist. Wenn ja, kommt eine Nachricht wie
   > **Kündigung prüfen (Max)**
   > Netflix: noch 7 Tage bis zum letzten Kündigungstag (08.12.2026). Laufzeitende: 15.12.2026. 13,99 € monatlich.
-- **Gekündigte Einträge** (Häkchen gesetzt) werden weder verlängert noch erinnert. Sie bleiben sichtbar, bis das Laufzeitende erreicht ist („Gekündigt, läuft noch 12 Tage“), und zählen nicht mehr in die Summe. Danach blendet die Karte sie aus; über den Knopf **Abgelaufene anzeigen** unter der Liste sind sie jederzeit wieder einsehbar.
+- **Gekündigte Einträge** (Häkchen gesetzt) werden weder verlängert noch erinnert. Sie bleiben sichtbar, bis das Laufzeitende erreicht ist („Gekündigt, läuft noch 12 Tage“), und zählen nicht mehr in die Summe. Danach blendet die Karte sie aus; in der Zeile **Status** über der Liste sind sie unter **Abgelaufen** jederzeit wieder einsehbar.
 - **Abgelaufene Einträge ohne Verlängerung**, die nicht als gekündigt abgehakt sind, bleiben als „Abgelaufen“ stehen, bis du sie abhakst oder löschst.
 
 ## Aktionen
