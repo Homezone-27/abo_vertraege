@@ -141,8 +141,8 @@ Aus Laufzeitende und Frist berechnet die Integration den **letzten Kündigungsta
 - **Täglich zur eingestellten Uhrzeit:** Für jeden offenen Eintrag wird geprüft, ob heute einer der Erinnerungstage ist. Wenn ja, kommt eine Nachricht wie
   > **Kündigung prüfen (Max)**
   > Netflix: noch 7 Tage bis zum letzten Kündigungstag (08.12.2026). Laufzeitende: 15.12.2026. 13,99 € monatlich.
-- **Gekündigte Einträge** (Häkchen gesetzt) werden weder verlängert noch erinnert. Sie bleiben sichtbar, bis das Laufzeitende erreicht ist („Gekündigt, läuft noch 12 Tage“), und zählen nicht mehr in die Summe.
-- **Abgelaufene Einträge ohne Verlängerung** bleiben als „Abgelaufen“ stehen, bis du sie löschst.
+- **Gekündigte Einträge** (Häkchen gesetzt) werden weder verlängert noch erinnert. Sie bleiben sichtbar, bis das Laufzeitende erreicht ist („Gekündigt, läuft noch 12 Tage“), und zählen nicht mehr in die Summe. Danach blendet die Karte sie aus; über den Knopf **Abgelaufene anzeigen** unter der Liste sind sie jederzeit wieder einsehbar.
+- **Abgelaufene Einträge ohne Verlängerung**, die nicht als gekündigt abgehakt sind, bleiben als „Abgelaufen“ stehen, bis du sie abhakst oder löschst.
 
 ## Aktionen
 
