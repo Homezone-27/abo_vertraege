@@ -20,8 +20,11 @@ from homeassistant.helpers.selector import (
 from . import logic
 from .manager import ha_personen
 from .const import (
+    CONF_ANTEILE,
     CONF_FILTER,
     CONF_HA_PERSONEN,
+    CONF_KONTO,
+    CONF_KOSTENTEILUNG,
     CONF_NAME,
     CONF_NOTIFY,
     CONF_PERSONEN,
@@ -29,6 +32,7 @@ from .const import (
     CONF_TAGE,
     CONF_TAGE_MONATLICH,
     CONF_ZEIT,
+    DEFAULT_KONTO,
     DEFAULT_NAME,
     DEFAULT_PERSONEN,
     DEFAULT_TAGE,
@@ -86,6 +90,14 @@ def _schema(hass: HomeAssistant, werte: dict[str, Any], mit_name: bool) -> vol.S
     felder[
         vol.Optional(CONF_TAGE_MONATLICH, default=werte.get(CONF_TAGE_MONATLICH, DEFAULT_TAGE_MONATLICH))
     ] = TextSelector()
+    felder[vol.Required(CONF_KOSTENTEILUNG, default=werte.get(CONF_KOSTENTEILUNG, False))] = BooleanSelector()
+    # suggested_value statt default, damit sich die Felder wieder leeren lassen
+    felder[
+        vol.Optional(CONF_ANTEILE, description={"suggested_value": werte.get(CONF_ANTEILE, "")})
+    ] = TextSelector()
+    felder[
+        vol.Optional(CONF_KONTO, description={"suggested_value": werte.get(CONF_KONTO, DEFAULT_KONTO)})
+    ] = TextSelector()
     return vol.Schema(felder)
 
 
@@ -101,6 +113,18 @@ def _pruefen(hass: HomeAssistant, eingabe: dict[str, Any]) -> dict[str, str]:
                 fehler[key] = "tage_ungueltig"
         except ValueError:
             fehler[key] = "tage_ungueltig"
+    try:
+        anteile = logic.anteile_lesen(eingabe.get(CONF_ANTEILE, ""))
+    except ValueError:
+        fehler[CONF_ANTEILE] = "anteile_ungueltig"
+    else:
+        konto = (eingabe.get(CONF_KONTO) or DEFAULT_KONTO).strip()
+        if eingabe.get(CONF_KOSTENTEILUNG):
+            namen = list(anteile) or aus_ha or eingabe[CONF_PERSONEN]
+            if len(namen) < 2:
+                fehler[CONF_ANTEILE] = "zu_wenig_personen"
+            elif konto in namen:
+                fehler[CONF_KONTO] = "konto_name"
     return fehler
 
 

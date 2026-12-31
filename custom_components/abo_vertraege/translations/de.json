@@ -13,7 +13,10 @@
           "erinnerung_zeit": "Uhrzeit der Erinnerung",
           "erinnerung_tage": "Erinnern … Tage vor dem letzten Kündigungstag",
           "erinnerung_monatlich": "Erinnerung bei monatlicher Verlängerung",
-          "erinnerung_tage_monatlich": "Bei monatlicher Verlängerung … Tage vorher erinnern"
+          "erinnerung_tage_monatlich": "Bei monatlicher Verlängerung … Tage vorher erinnern",
+          "kostenteilung": "Kostenteilung einschalten",
+          "kostenteilung_anteile": "Wer teilt sich die Kosten",
+          "kostenteilung_konto": "Name des gemeinsamen Kontos"
         },
         "data_description": {
           "personen": "Zusätzliche Namen für die Auswahl in der Karte, z. B. Gemeinsam oder Kinder ohne eigene Person in Home Assistant. Eintippen und Enter drücken.",
@@ -22,13 +25,19 @@
           "ha_personen": "Zurzeit: {ha_personen}. Übernommen werden nur die Vornamen; neu angelegte Personen kommen automatisch dazu.",
           "erinnerung_monatlich": "Für Abos wie Disney+ oder Netflix, die sich jeden Monat verlängern. Ausschalten = für diese Abos keine Erinnerung.",
           "erinnerung_tage_monatlich": "z. B. 7",
-          "filterzeilen": "Welche Zeilen über der Liste angezeigt werden."
+          "filterzeilen": "Welche Zeilen über der Liste angezeigt werden.",
+          "kostenteilung": "Zeigt pro Eintrag, wer zahlt und ob geteilt wird, und schaltet die Karte „Kostenteilung“ frei.",
+          "kostenteilung_anteile": "Namen mit Anteil, z. B. „Max: 1, Anna: 1“ für halbe-halbe oder „Max: 2, Anna: 1“ für 2/3 zu 1/3. Leer lassen: alle Personen aus Home Assistant zu gleichen Teilen.",
+          "kostenteilung_konto": "Von diesem Konto werden Einträge bezahlt, die keine einzelne Person übernimmt. Darauf überweisen alle ihren Rest. Die IBAN wird in der Karte eingetragen."
         }
       }
     },
     "error": {
       "keine_personen": "Bitte Personen aus Home Assistant übernehmen oder mindestens eine weitere Person eintragen.",
-      "tage_ungueltig": "Bitte Zahlen von 0 bis 365, durch Komma getrennt."
+      "tage_ungueltig": "Bitte Zahlen von 0 bis 365, durch Komma getrennt.",
+      "anteile_ungueltig": "Bitte so eintragen: Max: 2, Anna: 1. Jeder Name nur einmal, Zahlen ab 0.",
+      "zu_wenig_personen": "Für die Kostenteilung braucht es mindestens zwei Personen.",
+      "konto_name": "Das Konto darf nicht wie eine Person heißen."
     }
   },
   "options": {
@@ -43,7 +52,10 @@
           "erinnerung_zeit": "Uhrzeit der Erinnerung",
           "erinnerung_tage": "Erinnern … Tage vor dem letzten Kündigungstag",
           "erinnerung_monatlich": "Erinnerung bei monatlicher Verlängerung",
-          "erinnerung_tage_monatlich": "Bei monatlicher Verlängerung … Tage vorher erinnern"
+          "erinnerung_tage_monatlich": "Bei monatlicher Verlängerung … Tage vorher erinnern",
+          "kostenteilung": "Kostenteilung einschalten",
+          "kostenteilung_anteile": "Wer teilt sich die Kosten",
+          "kostenteilung_konto": "Name des gemeinsamen Kontos"
         },
         "data_description": {
           "personen": "Zusätzliche Namen für die Auswahl in der Karte, z. B. Gemeinsam oder Kinder ohne eigene Person in Home Assistant. Eintippen und Enter drücken.",
@@ -52,14 +64,20 @@
           "ha_personen": "Zurzeit: {ha_personen}. Übernommen werden nur die Vornamen; neu angelegte Personen kommen automatisch dazu.",
           "erinnerung_monatlich": "Für Abos wie Disney+ oder Netflix, die sich jeden Monat verlängern. Ausschalten = für diese Abos keine Erinnerung.",
           "erinnerung_tage_monatlich": "z. B. 7",
-          "filterzeilen": "Welche Zeilen über der Liste angezeigt werden."
+          "filterzeilen": "Welche Zeilen über der Liste angezeigt werden.",
+          "kostenteilung": "Zeigt pro Eintrag, wer zahlt und ob geteilt wird, und schaltet die Karte „Kostenteilung“ frei.",
+          "kostenteilung_anteile": "Namen mit Anteil, z. B. „Max: 1, Anna: 1“ für halbe-halbe oder „Max: 2, Anna: 1“ für 2/3 zu 1/3. Leer lassen: alle Personen aus Home Assistant zu gleichen Teilen.",
+          "kostenteilung_konto": "Von diesem Konto werden Einträge bezahlt, die keine einzelne Person übernimmt. Darauf überweisen alle ihren Rest. Die IBAN wird in der Karte eingetragen."
         },
         "description": "Personen in Home Assistant: {ha_personen}"
       }
     },
     "error": {
       "keine_personen": "Bitte Personen aus Home Assistant übernehmen oder mindestens eine weitere Person eintragen.",
-      "tage_ungueltig": "Bitte Zahlen von 0 bis 365, durch Komma getrennt."
+      "tage_ungueltig": "Bitte Zahlen von 0 bis 365, durch Komma getrennt.",
+      "anteile_ungueltig": "Bitte so eintragen: Max: 2, Anna: 1. Jeder Name nur einmal, Zahlen ab 0.",
+      "zu_wenig_personen": "Für die Kostenteilung braucht es mindestens zwei Personen.",
+      "konto_name": "Das Konto darf nicht wie eine Person heißen."
     }
   },
   "services": {

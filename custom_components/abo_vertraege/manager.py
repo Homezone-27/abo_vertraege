@@ -17,11 +17,15 @@ from . import logic
 from .const import (
     CONF_NOTIFY,
     CONF_FILTER,
+    CONF_ANTEILE,
     CONF_HA_PERSONEN,
+    CONF_KONTO,
+    CONF_KOSTENTEILUNG,
     CONF_PERSONEN,
     CONF_MONATLICH,
     CONF_TAGE,
     CONF_TAGE_MONATLICH,
+    DEFAULT_KONTO,
     DEFAULT_PERSONEN,
     DEFAULT_TAGE,
     DEFAULT_TAGE_MONATLICH,
@@ -87,6 +91,9 @@ class AboManager:
         self.entry = entry
         self.store: Store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self.items: list[TodoItem] = []
+        # Empfänger der Überweisung (Kostenteilung); bewusst nicht als Attribut sichtbar
+        self.konto: dict[str, str] = {}
+        self.kontoname: str = DEFAULT_KONTO
         self.entity_id: str | None = None
         self._listeners: list[Callable[[], None]] = []
 
@@ -108,10 +115,24 @@ class AboManager:
             namen = ha_personen(self.hass)
         return logic.personen_liste(namen + logic.personen_liste(self._opt(CONF_PERSONEN, DEFAULT_PERSONEN)))
 
+    @property
+    def kostenteilung(self) -> dict | None:
+        """Einstellungen der Kostenteilung für die Karten, None = ausgeschaltet."""
+        if not self._opt(CONF_KOSTENTEILUNG, False):
+            return None
+        try:
+            anteile = logic.anteile_lesen(self._opt(CONF_ANTEILE, ""))
+        except ValueError:
+            anteile = {}
+        if not anteile:
+            anteile = {n: 1.0 for n in ha_personen(self.hass) or self.personen}
+        return {"anteile": anteile, "konto": self.kontoname}
+
     # ---------- Speicher ----------
     async def async_load(self) -> None:
         daten = await self.store.async_load() or {}
         self.items = [_item_aus_dict(d) for d in daten.get("items", [])]
+        self.konto = dict(daten.get("konto") or {})
         # Umbenannte Arten (ab 1.1.0) in bestehenden Einträgen nachziehen
         geaendert = False
         for item in self.items:
@@ -121,13 +142,34 @@ class AboManager:
                     item.description = neu + text[len(alt):]
                     geaendert = True
                     break
-        if geaendert:
+        # Gemeinsames Konto wurde in den Einstellungen umbenannt: Einträge mitnehmen
+        self.kontoname = self._opt(CONF_KONTO, "") or DEFAULT_KONTO
+        alt = daten.get("kontoname")
+        if alt and alt != self.kontoname:
+            geaendert = True
+            for item in self.items:
+                if item.description:
+                    item.description = logic.TRENNER.join(
+                        f"zahlt {self.kontoname}" if teil == f"zahlt {alt}" else teil
+                        for teil in item.description.split(logic.TRENNER)
+                    )
+        if geaendert or alt is None:
             await self._async_save()
 
     async def _async_save(self) -> None:
-        await self.store.async_save({"items": [_item_als_dict(i) for i in self.items]})
+        await self.store.async_save(
+            {
+                "items": [_item_als_dict(i) for i in self.items],
+                "konto": self.konto,
+                "kontoname": self.kontoname,
+            }
+        )
         for listener in list(self._listeners):
             listener()
+
+    async def async_konto_speichern(self, inhaber: str, iban: str, zweck: str) -> None:
+        self.konto = {"inhaber": inhaber, "iban": iban, "zweck": zweck}
+        await self._async_save()
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:

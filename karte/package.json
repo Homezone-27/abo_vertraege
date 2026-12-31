@@ -1,0 +1,10 @@
+{
+  "name": "abo-vertraege-karte",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild kostenteilung.js --bundle --format=esm --minify --charset=utf8 --outfile=../custom_components/abo_vertraege/frontend/abo-vertraege-kostenteilung-card.js"
+  },
+  "dependencies": { "qrcode-generator": "^2.0.4" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}

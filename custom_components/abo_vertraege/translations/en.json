@@ -13,7 +13,10 @@
           "erinnerung_zeit": "Reminder time",
           "erinnerung_tage": "Remind … days before the last cancellation day",
           "erinnerung_monatlich": "Remind for monthly renewals",
-          "erinnerung_tage_monatlich": "For monthly renewals remind … days before"
+          "erinnerung_tage_monatlich": "For monthly renewals remind … days before",
+          "kostenteilung": "Enable cost sharing",
+          "kostenteilung_anteile": "Who shares the costs",
+          "kostenteilung_konto": "Name of the shared account"
         },
         "data_description": {
           "personen": "Extra names for the card, e.g. Shared. Type and press Enter.",
@@ -22,13 +25,19 @@
           "ha_personen": "Currently: {ha_personen}. Only first names are used; new people are added automatically.",
           "erinnerung_monatlich": "For subscriptions that renew every month. Off = no reminders for them.",
           "erinnerung_tage_monatlich": "e.g. 7",
-          "filterzeilen": "Which rows are shown above the list."
+          "filterzeilen": "Which rows are shown above the list.",
+          "kostenteilung": "Adds who pays and whether an item is shared, and enables the “Kostenteilung” card.",
+          "kostenteilung_anteile": "Names with shares, e.g. “Max: 1, Anna: 1” for half and half or “Max: 2, Anna: 1” for 2/3 to 1/3. Leave empty to share equally between all people from Home Assistant.",
+          "kostenteilung_konto": "Pays items that no single person covers; everyone transfers their remainder to it. The IBAN is entered in the card."
         }
       }
     },
     "error": {
       "keine_personen": "Use people from Home Assistant or enter at least one additional person.",
-      "tage_ungueltig": "Use numbers 0–365, comma separated."
+      "tage_ungueltig": "Use numbers 0–365, comma separated.",
+      "anteile_ungueltig": "Use this format: Max: 2, Anna: 1. Each name once, numbers from 0.",
+      "zu_wenig_personen": "Cost sharing needs at least two people.",
+      "konto_name": "The account must not have the same name as a person."
     }
   },
   "options": {
@@ -43,7 +52,10 @@
           "erinnerung_zeit": "Reminder time",
           "erinnerung_tage": "Remind … days before the last cancellation day",
           "erinnerung_monatlich": "Remind for monthly renewals",
-          "erinnerung_tage_monatlich": "For monthly renewals remind … days before"
+          "erinnerung_tage_monatlich": "For monthly renewals remind … days before",
+          "kostenteilung": "Enable cost sharing",
+          "kostenteilung_anteile": "Who shares the costs",
+          "kostenteilung_konto": "Name of the shared account"
         },
         "data_description": {
           "personen": "Extra names for the card, e.g. Shared. Type and press Enter.",
@@ -52,14 +64,20 @@
           "ha_personen": "Currently: {ha_personen}. Only first names are used; new people are added automatically.",
           "erinnerung_monatlich": "For subscriptions that renew every month. Off = no reminders for them.",
           "erinnerung_tage_monatlich": "e.g. 7",
-          "filterzeilen": "Which rows are shown above the list."
+          "filterzeilen": "Which rows are shown above the list.",
+          "kostenteilung": "Adds who pays and whether an item is shared, and enables the “Kostenteilung” card.",
+          "kostenteilung_anteile": "Names with shares, e.g. “Max: 1, Anna: 1” for half and half or “Max: 2, Anna: 1” for 2/3 to 1/3. Leave empty to share equally between all people from Home Assistant.",
+          "kostenteilung_konto": "Pays items that no single person covers; everyone transfers their remainder to it. The IBAN is entered in the card."
         },
         "description": "People in Home Assistant: {ha_personen}"
       }
     },
     "error": {
       "keine_personen": "Use people from Home Assistant or enter at least one additional person.",
-      "tage_ungueltig": "Use numbers 0–365, comma separated."
+      "tage_ungueltig": "Use numbers 0–365, comma separated.",
+      "anteile_ungueltig": "Use this format: Max: 2, Anna: 1. Each name once, numbers from 0.",
+      "zu_wenig_personen": "Cost sharing needs at least two people.",
+      "konto_name": "The account must not have the same name as a person."
     }
   },
   "services": {

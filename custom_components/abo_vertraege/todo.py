@@ -80,6 +80,7 @@ class AboListe(TodoListEntity):
         return {
             "personen": self._manager.personen,
             "filterzeilen": self._manager.filterzeilen,
+            "kostenteilung": self._manager.kostenteilung,
             "abo_vertraege": True,
         }
 
