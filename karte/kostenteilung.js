@@ -191,7 +191,8 @@ function pdf(b, ziel) {
       z.push("f");
       const mitte = (t, unten, fett = 0) => { const u1 = kurz(t, 6.5 * k, fett, 104 * k); text(u1, qx + 50 * k - breite(u1, 6.5 * k, fett) / 2, qy - unten * k, 6.5, fett); };
       if (b.mehr) mitte(`${d.konto}: ${euro(d.betrag)}`, 108, 1);
-      mitte(`An ${d.name}, …${d.iban.slice(-4)}`, b.mehr ? 116 : 110);
+      const ende = `, …${d.iban.slice(-4)}`;
+      mitte(kurz(`An ${d.name}`, 6.5 * k, 0, 102 * k - breite(ende, 6.5 * k, 0)) + ende, b.mehr ? 116 : 110);
     });
   });
   const teile = ["<</Type/Catalog/Pages 2 0 R/Lang(de-DE)>>", `<</Type/Pages/Kids[${seiten.map((_, i) => `${6 + 2 * i} 0 R`).join(" ")}]/Count ${seiten.length}>>`, ...["Helvetica", "Helvetica-Bold"].map((n) => `<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`), "<</Title(Kostenteilung)>>"];
@@ -448,7 +449,7 @@ class AboVertraegeKostenteilungCard extends HTMLElement {
     this._anhang = this._datei();
     this._url = URL.createObjectURL(this._anhang);
     const einer = this._ziele.length === 1;
-    this._kto.innerHTML = `<form class="mail"><h2>E-Mail prüfen und senden</h2><fieldset><legend>An</legend>${this._ziele.map((z) => `<label class="wahl"><input type="checkbox" name="an" value="${esc(z.entity_id)}" ${einer ? "checked" : ""}>${esc(z.name)}</label>`).join("")}</fieldset><label>Betreff<input name="betreff" maxlength="200" value="Kostenteilung"></label><label>Text<textarea name="text" rows="7" maxlength="10000">${esc(this._mailtext())}</textarea></label><label>Anhang<span>${esc(this._anhang.name)}</span></label>${navigator.pdfViewerEnabled ? `<iframe title="Vorschau der PDF" src="${this._url}#toolbar=0"></iframe>` : `<button type="button" data-an>PDF ansehen</button>`}<div class="err" role="alert"></div><div class="kn"><button type="button" data-ab>Abbrechen</button><button class="p">Jetzt senden</button></div></form>`;
+    this._kto.innerHTML = `<form class="mail"><h2>E-Mail prüfen und senden</h2><fieldset><legend>An</legend>${this._ziele.map((z) => `<label class="wahl"><input type="checkbox" name="an" value="${esc(z.entity_id)}" ${einer ? "checked" : ""}>${esc(z.name)}</label>`).join("")}</fieldset><label>Betreff<input name="betreff" maxlength="200" value="Kostenteilung"></label><label>Text<textarea name="text" rows="${Math.min(16, this._mailtext().split("\n").length)}" maxlength="10000">${esc(this._mailtext())}</textarea></label><label>Anhang<span>${esc(this._anhang.name)}</span></label>${navigator.pdfViewerEnabled ? `<iframe title="Vorschau der PDF" src="${this._url}#toolbar=0&view=FitH"></iframe>` : `<button type="button" data-an>PDF ansehen</button>`}<div class="err" role="alert"></div><div class="kn"><button type="button" data-ab>Abbrechen</button><button class="p">Jetzt senden</button></div></form>`;
   }
   async _senden(form) {
     const err = form.querySelector(".err"), knopf = form.querySelector("button.p");

@@ -25,9 +25,7 @@ Wer kennt es nicht: Das Streaming-Abo, das man eigentlich kündigen wollte, hat 
 - **Kostenteilung** (abschaltbar) – wer zahlt was, wer muss wie viel überweisen: Jahrestabelle, Aufteilung nach Anteilen, QR-Code für die Banking-App, Druck auf eine A4-Seite, PDF und E-Mail
 - **Keine Helfer, Skripte oder Automationen nötig** – einfach installieren, einrichten, Karte hinzufügen
 
-<!-- Screenshot einfügen, z. B.:
-<p align="center"><img src="docs/karte.png" alt="Karte Abos & Verträge" width="800"></p>
--->
+<p align="center"><img src="docs/uebersicht.png" alt="Formular und Liste mit Kündigungsfristen und Kosten" width="900"></p>
 
 ## Voraussetzungen
 
@@ -59,6 +57,13 @@ Alle Einstellungen außer dem Namen lassen sich später ändern unter **Einstell
 Mehrere Listen sind möglich (z. B. eine private und eine für den Verein) – einfach die Integration ein weiteres Mal hinzufügen.
 
 ## Die Einstellungen im Einzelnen
+
+<details>
+<summary>Bild: Einstellungen</summary>
+
+<p align="center"><img src="docs/einstellungen.png" alt="Einstellungen der Integration" width="420"></p>
+
+</details>
 
 | Einstellung | Wofür sie da ist | Standard |
 |---|---|---|
@@ -136,7 +141,11 @@ type: custom:abo-vertraege-kostenteilung-card
 entity: todo.abos_vertrage
 ```
 
-Sie ist eine kleine Kachel. Ein Klick öffnet das Fenster mit:
+Sie ist eine kleine Kachel. Ein Klick öffnet dieses Fenster:
+
+<p align="center"><img src="docs/kostenteilung.png" alt="Kostenteilung mit Jahrestabelle, Abrechnung und QR-Codes" width="900"></p>
+
+Darin enthalten:
 
 - **Jahrestabelle** – alle geteilten Einträge nach Zahler, Monat für Monat und fürs ganze Jahr
 - **Abrechnung je Person** – was jemand schon selbst zahlt, welcher Anteil fällig ist und wie viel er im Monat überweist oder zurückbekommt. Beträge, die nicht monatlich abgebucht werden, werden auf den Monat umgelegt.
@@ -156,6 +165,15 @@ Unter **Kontodaten → Konto hinzufügen** lassen sich bis zu zehn weitere Konte
 
 Jede Person bekommt pro Konto einen eigenen QR-Code. Reicht der Platz nicht, stehen die Überweisungen in Druck und PDF auf einer zweiten Seite.
 
+<p align="center"><img src="docs/pdf.png" alt="Überweisungen je Person und Konto in der PDF" width="760"></p>
+
+<details>
+<summary>Bild: Konten anlegen</summary>
+
+<p align="center"><img src="docs/kontodaten.png" alt="Kontodaten mit Hauptkonto und weiteren Konten" width="400"></p>
+
+</details>
+
 ### E-Mail über Home Assistant senden
 
 1. Unter *Geräte & Dienste* die Integration **SMTP** hinzufügen und das eigene E-Mail-Konto eintragen (bei Gmail ist ein App-Passwort nötig).
@@ -163,6 +181,8 @@ Jede Person bekommt pro Konto einen eigenen QR-Code. Reicht der Platz nicht, ste
 3. In der Kostenteilung **PDF und E-Mail → Über Home Assistant senden** wählen.
 
 Vor dem Versand erscheint eine Vorschau. Empfänger, Betreff und Text lassen sich ändern, gesendet wird erst mit **Jetzt senden**. Die PDF wird nur für den Versand kurz zwischengespeichert und danach gelöscht. Ohne SMTP bleiben ein E-Mail-Entwurf mit PDF (`.eml`, z. B. für Outlook), Teilen und Speichern.
+
+<p align="center"><img src="docs/email.png" alt="Vorschau vor dem Senden der E-Mail" width="420"></p>
 
 ## Die Felder eines Eintrags
 
