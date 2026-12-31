@@ -94,6 +94,8 @@ class AboManager:
         # Empfänger der Überweisung (Kostenteilung); bewusst nicht als Attribut sichtbar
         self.konto: dict[str, str] = {}
         self.kontoname: str = DEFAULT_KONTO
+        # Weitere Konten (ab 1.6.0): id, name, inhaber, iban, zweck, ueberweiser (leer = alle)
+        self.weitere: list[dict] = []
         self.entity_id: str | None = None
         self._listeners: list[Callable[[], None]] = []
 
@@ -126,13 +128,19 @@ class AboManager:
             anteile = {}
         if not anteile:
             anteile = {n: 1.0 for n in ha_personen(self.hass) or self.personen}
-        return {"anteile": anteile, "konto": self.kontoname}
+        # Nur Namen, keine Kontodaten: Attribute sind für alle sichtbar
+        konten = [
+            {"name": k["name"], "ueberweiser": [p for p in k["ueberweiser"] if p in anteile]}
+            for k in self.weitere
+        ]
+        return {"anteile": anteile, "konto": self.kontoname, "konten": konten}
 
     # ---------- Speicher ----------
     async def async_load(self) -> None:
         daten = await self.store.async_load() or {}
         self.items = [_item_aus_dict(d) for d in daten.get("items", [])]
         self.konto = dict(daten.get("konto") or {})
+        self.weitere = [dict(k) for k in daten.get("weitere_konten") or []]
         # Umbenannte Arten (ab 1.1.0) in bestehenden Einträgen nachziehen
         geaendert = False
         for item in self.items:
@@ -147,14 +155,17 @@ class AboManager:
         alt = daten.get("kontoname")
         if alt and alt != self.kontoname:
             geaendert = True
-            for item in self.items:
-                if item.description:
-                    item.description = logic.TRENNER.join(
-                        f"zahlt {self.kontoname}" if teil == f"zahlt {alt}" else teil
-                        for teil in item.description.split(logic.TRENNER)
-                    )
+            self._zahler_umbenennen({alt: self.kontoname})
         if geaendert or alt is None:
             await self._async_save()
+
+    def _zahler_umbenennen(self, namen: dict[str, str]) -> None:
+        """„zahlt <alter Name>“ in allen Einträgen auf den neuen Namen ändern."""
+        ersetzen = {f"zahlt {alt}": f"zahlt {neu}" for alt, neu in namen.items()}
+        for item in self.items:
+            if item.description:
+                teile = item.description.split(logic.TRENNER)
+                item.description = logic.TRENNER.join(ersetzen.get(t, t) for t in teile)
 
     async def _async_save(self) -> None:
         await self.store.async_save(
@@ -162,13 +173,47 @@ class AboManager:
                 "items": [_item_als_dict(i) for i in self.items],
                 "konto": self.konto,
                 "kontoname": self.kontoname,
+                "weitere_konten": self.weitere,
             }
         )
         for listener in list(self._listeners):
             listener()
 
-    async def async_konto_speichern(self, inhaber: str, iban: str, zweck: str) -> None:
-        self.konto = {"inhaber": inhaber, "iban": iban, "zweck": zweck}
+    async def async_konten_speichern(self, haupt: dict, weitere: list[dict]) -> None:
+        """Hauptkonto und weitere Konten speichern; ValueError mit Meldung bei Fehlern."""
+        personen = (self.kostenteilung or {}).get("anteile", {})
+        belegt = {self.kontoname.casefold(), *(p.casefold() for p in personen)}
+        for konto in [haupt, *weitere]:
+            if konto["iban"] and not logic.iban_gueltig(konto["iban"]):
+                raise ValueError(f"Die IBAN von „{konto.get('name', self.kontoname)}“ stimmt nicht")
+        alte = {k["id"]: k["name"] for k in self.weitere}
+        neue: list[dict] = []
+        for konto in weitere:
+            name = konto["name"]
+            if not name or "·" in name:
+                raise ValueError("Bitte jedem Konto einen Namen ohne „·“ geben")
+            if name.casefold() in belegt:
+                raise ValueError(f"Den Namen „{name}“ gibt es schon")
+            belegt.add(name.casefold())
+            kennung = konto["id"] if konto["id"] in alte else uuid.uuid4().hex
+            if any(k["id"] == kennung for k in neue):
+                raise ValueError("Konto doppelt übergeben")
+            ueberweiser = [p for p in personen if p in konto["ueberweiser"]]
+            if len(ueberweiser) == len(personen):
+                ueberweiser = []
+            neue.append({**konto, "id": kennung, "ueberweiser": ueberweiser})
+        bleibt = {k["id"]: k["name"] for k in neue}
+        for kennung, name in alte.items():
+            if kennung in bleibt:
+                continue
+            n = sum(logic.parse(i.description).zahlt == name for i in self.items)
+            if n:
+                raise ValueError(
+                    f"„{name}“ ist noch bei {n} {'Eintrag' if n == 1 else 'Einträgen'} unter „Zahlt“ ausgewählt"
+                )
+        self._zahler_umbenennen({alte[k]: n for k, n in bleibt.items() if k in alte and alte[k] != n})
+        self.konto = haupt
+        self.weitere = neue
         await self._async_save()
 
     @callback
