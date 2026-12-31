@@ -18,11 +18,13 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
+from . import websocket
 from .const import (
     CARD_URL,
     CONF_ZEIT,
     DEFAULT_ZEIT,
     DOMAIN,
+    KOSTEN_CARD_URL,
     SERVICE_IMPORT,
     SERVICE_PRUEFEN,
     VERSION,
@@ -56,14 +58,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Karte bereitstellen und Aktionen anlegen (einmal pro Home Assistant)."""
     await hass.http.async_register_static_paths(
         [
-            StaticPathConfig(
-                CARD_URL,
-                str(Path(__file__).parent / "frontend" / "abo-vertraege-card.js"),
-                True,
-            )
+            StaticPathConfig(url, str(Path(__file__).parent / "frontend" / url.rsplit("/", 1)[1]), True)
+            for url in (CARD_URL, KOSTEN_CARD_URL)
         ]
     )
-    add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
+    for url in (CARD_URL, KOSTEN_CARD_URL):
+        add_extra_js_url(hass, f"{url}?v={VERSION}")
+    websocket.async_register(hass)
 
     async def importieren(call: ServiceCall) -> dict:
         ziel = call.data["ziel"]

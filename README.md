@@ -22,6 +22,7 @@ Wer kennt es nicht: Das Streaming-Abo, das man eigentlich kündigen wollte, hat 
 - **Kostenübersicht** – Summe pro Monat und pro Jahr, wahlweise gefiltert nach Person oder Art
 - **Für die ganze Familie** – Personen werden automatisch aus Home Assistant übernommen, weitere Namen wie „Gemeinsam“ lassen sich ergänzen
 - **Eigene Karte inklusive** – Formular für neue Einträge, Liste mit Status, Häkchen „gekündigt“, Bearbeiten und Löschen direkt in der Zeile
+- **Kostenteilung** (abschaltbar) – wer zahlt was, wer muss wie viel überweisen: Jahrestabelle, Aufteilung nach Anteilen, QR-Code für die Banking-App, Druck auf eine A4-Seite, PDF und E-Mail
 - **Keine Helfer, Skripte oder Automationen nötig** – einfach installieren, einrichten, Karte hinzufügen
 
 <!-- Screenshot einfügen, z. B.:
@@ -70,6 +71,9 @@ Mehrere Listen sind möglich (z. B. eine private und eine für den Verein) – e
 | **Erinnern … Tage vor dem letzten Kündigungstag** | An welchen Tagen vor dem letzten Kündigungstag eine Erinnerung kommt, durch Komma getrennt. `0` = am letzten Tag selbst. Gilt für alle Einträge, die sich **nicht** monatlich verlängern. | 60, 30, 14, 7, 1, 0 |
 | **Erinnerung bei monatlicher Verlängerung** | Schalter für Abos, die sich **jeden Monat** verlängern (Disney+, Netflix, Spotify …). Bei diesen wären 60 oder 30 Tage Vorlauf sinnlos – sie haben deshalb eine eigene Einstellung. Aus = für Monats-Abos keine Erinnerung. | an |
 | **Bei monatlicher Verlängerung … Tage vorher erinnern** | Wie viele Tage vor dem letzten Kündigungstag Monats-Abos erinnert werden. Mehrere Werte möglich, z. B. `7, 1`. | 7 |
+| **Kostenteilung einschalten** | Zeigt in Formular und Liste die Felder „Zahlt“, „Kostenteilung“, „Erste Abbuchung“ und „Eigene Aufteilung“ und schaltet die zweite Karte frei. Beim Ausschalten bleiben die Angaben gespeichert. | aus |
+| **Wer teilt sich die Kosten** | Namen mit Anteil: `Max: 1, Anna: 1` = halbe-halbe, `Max: 2, Anna: 1` = 2/3 zu 1/3, `Max: 60, Anna: 40`, auch mit mehr als zwei Personen. Leer = alle Personen aus Home Assistant zu gleichen Teilen. | leer |
+| **Name des gemeinsamen Kontos** | Von diesem Konto werden Einträge bezahlt, die keine einzelne Person übernimmt. Beim Umbenennen ziehen vorhandene Einträge mit. | Gemeinsames Konto |
 
 ## Die Karte
 
@@ -123,6 +127,32 @@ entity: todo.abos_vertrage
 teil: liste
 ```
 
+## Kostenteilung
+
+Unter **Konfigurieren** einschalten, dann die zweite Karte hinzufügen:
+
+```yaml
+type: custom:abo-vertraege-kostenteilung-card
+entity: todo.abos_vertrage
+```
+
+Sie ist eine kleine Kachel. Ein Klick öffnet das Fenster mit:
+
+- **Jahrestabelle** – alle geteilten Einträge nach Zahler, Monat für Monat und fürs ganze Jahr
+- **Abrechnung je Person** – was jemand schon selbst zahlt, welcher Anteil fällig ist und wie viel er im Monat überweist oder zurückbekommt. Beträge, die nicht monatlich abgebucht werden, werden auf den Monat umgelegt.
+- **QR-Code** (GiroCode) mit dem Betrag jeder Person. Empfänger, IBAN und Verwendungszweck stehen unter **Kontodaten**.
+- **Drucken** und **PDF und E-Mail** – alles auf einer A4-Seite im Querformat
+
+Einträge in der Abrechnung brauchen **Kostenteilung: Ja**, einen **Zahler**, Preis und Abrechnung. Bei Beträgen, die nicht jeden Monat abgebucht werden, gehört die **erste Abbuchung im Jahr** dazu. Gekündigte Einträge zählen nicht mit.
+
+### E-Mail über Home Assistant senden
+
+1. Unter *Geräte & Dienste* die Integration **SMTP** hinzufügen und das eigene E-Mail-Konto eintragen (bei Gmail ist ein App-Passwort nötig).
+2. Dort jeden Empfänger anlegen.
+3. In der Kostenteilung **PDF und E-Mail → Über Home Assistant senden** wählen.
+
+Vor dem Versand erscheint eine Vorschau. Empfänger, Betreff und Text lassen sich ändern, gesendet wird erst mit **Jetzt senden**. Die PDF wird nur für den Versand kurz zwischengespeichert und danach gelöscht. Ohne SMTP bleiben ein E-Mail-Entwurf mit PDF (`.eml`, z. B. für Outlook), Teilen und Speichern.
+
 ## Die Felder eines Eintrags
 
 | Feld | Bedeutung |
@@ -130,10 +160,14 @@ teil: liste
 | **Name** | Bezeichnung, z. B. „Netflix“ oder „Kfz-Versicherung“ |
 | **Art** | Abo, Haus, Kredit, Steuern/Abgaben, Strom/Gas/Wasser, Telefon/Handy/Internet, Verein, Versicherung, Sonstiges – für Filter und Übersicht |
 | **Person** | Wem der Vertrag gehört – steht auch im Titel der Erinnerung |
-| **Preis** + **Abrechnung** | Betrag pro Abrechnungszeitraum (monatlich, vierteljährlich, halbjährlich, jährlich). Daraus entsteht die Summe pro Monat und Jahr. |
+| **Preis** + **Abrechnung** | Betrag pro Abrechnungszeitraum (monatlich, 11x, 10x oder 9x im Jahr, vierteljährlich, halbjährlich, jährlich). Daraus entsteht die Summe pro Monat und Jahr. |
 | **Laufzeitende** | Bis wann der Vertrag aktuell läuft |
 | **Frist** + **Einheit** | Kündigungsfrist in Monaten oder Tagen – oder **nicht kündbar** (z. B. Grundsteuer, Rundfunkbeitrag): dann gibt es keinen Kündigungstag und keine Erinnerung |
 | **Verlängert sich um** | Ob und um wie viel sich der Vertrag nach Laufzeitende automatisch verlängert: Nein, 1, 3, 6, 12 oder 24 Monate |
+| **Zahlt** | Wer den Betrag bezahlt: eine Person oder das gemeinsame Konto *(nur mit Kostenteilung)* |
+| **Kostenteilung** | Ob der Eintrag geteilt wird *(nur mit Kostenteilung)* |
+| **Erste Abbuchung im Jahr** | Monat der ersten Abbuchung, z. B. Februar bei vierteljährlich = Februar, Mai, August, November *(nur mit Kostenteilung)* |
+| **Eigene Aufteilung** | Ausnahme für diesen Eintrag, z. B. `Max: 3, Anna: 1`. Leer = wie eingestellt *(nur mit Kostenteilung)* |
 
 Aus Laufzeitende und Frist berechnet die Integration den **letzten Kündigungstag**.
 
@@ -165,7 +199,7 @@ Jeder Eintrag ist ein ganz normaler Eintrag der To-do-Liste:
 
 Damit erscheinen die Einträge auch im normalen To-do-Bereich von Home Assistant, und eigene Automationen können sie mit `todo.get_items` auslesen.
 
-Gespeichert wird alles lokal in Home Assistant (`/config/.storage/`) und ist in jedem Home-Assistant-Backup enthalten. Es werden keine Daten an Dritte geschickt.
+Gespeichert wird alles lokal in Home Assistant (`/config/.storage/`) und ist in jedem Home-Assistant-Backup enthalten. Es werden keine Daten an Dritte geschickt; E-Mails gehen nur auf Knopfdruck über dein eigenes E-Mail-Konto. Die Kontodaten der Kostenteilung liegen ebenfalls nur dort und erscheinen nicht in den Attributen der Liste.
 
 ## Häufige Fragen
 

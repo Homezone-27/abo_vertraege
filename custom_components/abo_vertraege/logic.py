@@ -20,6 +20,10 @@ _RE_PREIS = re.compile(r"^(\d+(?:,\d+)?) €$")
 _RE_FRIST = re.compile(r"^Kündigungsfrist (\d+) (Tage?|Monate?)$")
 _RE_VERL = re.compile(r"^verlängert um (.+)$")
 _RE_PERSON = re.compile(r"^Person (.+)$")
+_RE_ZAHLT = re.compile(r"^zahlt (.+)$")
+_RE_GETEILT = re.compile(r"^geteilt(?: \((.+)\))?$")
+_RE_AB = re.compile(r"^Abbuchung ab (.+)$")
+_RE_RATEN = re.compile(r"^(\d+) Abbuchungen im Jahr$")
 _RE_MONATE = re.compile(r"^(\d+) Monat")
 
 
@@ -35,6 +39,11 @@ class Eintrag:
     verlaengerung: str = "Nein"
     person: str = ""
     nicht_kuendbar: bool = False
+    raten: int = 0  # 9, 10 oder 11 Abbuchungen im Jahr statt 12
+    zahlt: str = ""
+    geteilt: bool = False
+    anteile: str = ""  # eigene Aufteilung nur für diesen Eintrag
+    erste_abbuchung: str = ""
 
     @property
     def monate(self) -> int:
@@ -60,6 +69,15 @@ def parse(beschreibung: str | None) -> Eintrag:
             e.verlaengerung = m.group(1)
         elif m := _RE_PERSON.match(teil):
             e.person = m.group(1)
+        elif m := _RE_ZAHLT.match(teil):
+            e.zahlt = m.group(1)
+        elif m := _RE_GETEILT.match(teil):
+            e.geteilt = True
+            e.anteile = m.group(1) or ""
+        elif m := _RE_AB.match(teil):
+            e.erste_abbuchung = m.group(1)
+        elif m := _RE_RATEN.match(teil):
+            e.raten = int(m.group(1))
         elif i == 0 and not teil.startswith("kündigen bis"):
             e.art = teil
     return e
@@ -100,11 +118,19 @@ def compose(e: Eintrag, ende: date) -> str:
         teile.append(f"{e.preis} €")
     if e.abrechnung:
         teile.append(e.abrechnung)
+    if e.raten:
+        teile.append(f"{e.raten} Abbuchungen im Jahr")
     teile.append(frist_text(e))
     if e.verlaengerung and e.verlaengerung != "Nein":
         teile.append(f"verlängert um {e.verlaengerung}")
     if e.person:
         teile.append(f"Person {e.person}")
+    if e.zahlt:
+        teile.append(f"zahlt {e.zahlt}")
+    if e.geteilt:
+        teile.append(f"geteilt ({e.anteile})" if e.anteile else "geteilt")
+    if e.erste_abbuchung:
+        teile.append(f"Abbuchung ab {e.erste_abbuchung}")
     bis = letzter_kuendigungstag(ende, e)
     if bis:
         teile.append(f"kündigen bis {bis:%d.%m.%Y}")
@@ -149,6 +175,35 @@ def personen_liste(wert) -> list[str]:
     return out
 
 
+def anteile_lesen(text: str) -> dict[str, float]:
+    """'Max: 2, Anna: 1' -> {'Max': 2.0, 'Anna': 1.0}; ohne Zahl gilt Anteil 1.
+
+    Wirft ValueError bei Unsinn (doppelte Namen, negative oder nur Null-Anteile).
+    """
+    out: dict[str, float] = {}
+    for teil in re.split(r"[,;\n]+", text or ""):
+        if not teil.strip():
+            continue
+        name, _, zahl = teil.partition(":")
+        name = name.strip()
+        wert = float(zahl.strip()) if zahl.strip() else 1.0
+        if not name or name in out or not 0 <= wert <= 1000:
+            raise ValueError("Anteile ungültig")
+        out[name] = wert
+    if out and not sum(out.values()):
+        raise ValueError("Anteile ungültig")
+    return out
+
+
+def iban_gueltig(iban: str) -> bool:
+    """Aufbau und Prüfziffer einer IBAN prüfen."""
+    if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", iban):
+        return False
+    if iban.startswith("DE") and len(iban) != 22:
+        return False
+    return int("".join(str(int(c, 36)) for c in iban[4:] + iban[:4])) % 97 == 1
+
+
 def erinnerung(
     titel: str,
     ende: date,
@@ -177,5 +232,6 @@ def erinnerung(
     kopf = "Kündigung prüfen" + (f" ({e.person})" if e.person else "")
     text = f"{titel}: {wann} ({bis:%d.%m.%Y}). Laufzeitende: {ende:%d.%m.%Y}."
     if e.preis:
-        text += f" {e.preis} €" + (f" {e.abrechnung}" if e.abrechnung else "") + "."
+        takt = f"{e.raten}x im Jahr" if e.raten else e.abrechnung
+        text += f" {e.preis} €" + (f" {takt}" if takt else "") + "."
     return kopf, text

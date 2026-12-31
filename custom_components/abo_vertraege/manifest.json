@@ -4,11 +4,12 @@
   "categories": ["finance", "productivity_information.calendars_todos"],
   "codeowners": ["@Homezone-27"],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "todo"],
+  "after_dependencies": ["media_source", "smtp"],
+  "dependencies": ["frontend", "http", "todo", "websocket_api"],
   "documentation": "https://github.com/Homezone-27/abo_vertraege",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/Homezone-27/abo_vertraege/issues",
   "requirements": [],
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
