@@ -140,10 +140,21 @@ Sie ist eine kleine Kachel. Ein Klick öffnet das Fenster mit:
 
 - **Jahrestabelle** – alle geteilten Einträge nach Zahler, Monat für Monat und fürs ganze Jahr
 - **Abrechnung je Person** – was jemand schon selbst zahlt, welcher Anteil fällig ist und wie viel er im Monat überweist oder zurückbekommt. Beträge, die nicht monatlich abgebucht werden, werden auf den Monat umgelegt.
-- **QR-Code** (GiroCode) mit dem Betrag jeder Person. Empfänger, IBAN und Verwendungszweck stehen unter **Kontodaten**.
-- **Drucken** und **PDF und E-Mail** – alles auf einer A4-Seite im Querformat
+- **QR-Code** (GiroCode) mit dem Betrag jeder Person. Empfänger, IBAN und Verwendungszweck stehen unter **Kontodaten**, auf Wunsch auch für mehrere Konten.
+- **Drucken** und **PDF und E-Mail** – A4 im Querformat, in der Regel auf einer Seite
 
 Einträge in der Abrechnung brauchen **Kostenteilung: Ja**, einen **Zahler**, Preis und Abrechnung. Bei Beträgen, die nicht jeden Monat abgebucht werden, gehört die **erste Abbuchung im Jahr** dazu. Gekündigte Einträge zählen nicht mit.
+
+### Mehrere Konten
+
+Unter **Kontodaten → Konto hinzufügen** lassen sich bis zu zehn weitere Konten anlegen, z. B. für die Hausverwaltung oder Rücklagen. Danach stehen sie bei den Einträgen unter **Zahlt** zur Auswahl. Eine Rücklage ist ein normaler Eintrag, z. B. „Rücklage Dach, 80 € monatlich, zahlt: Rücklagenkonto“.
+
+- An jedes weitere Konto geht genau der Betrag, der davon bezahlt wird. Jede Person überweist ihren Anteil.
+- Was jemand schon selbst bezahlt hat, wird nur über das **Hauptkonto** ausgeglichen (das „gemeinsame Konto“ aus den Einstellungen).
+- **Wer überweist dorthin?** Überweist nur eine Person, tragen trotzdem alle ihren Anteil an den Kosten; der Ausgleich läuft über das Hauptkonto.
+- Soll eine Person die Kosten **allein tragen**, beim Eintrag die **Eigene Aufteilung** setzen, z. B. `Anna: 1`.
+
+Jede Person bekommt pro Konto einen eigenen QR-Code. Reicht der Platz nicht, stehen die Überweisungen in Druck und PDF auf einer zweiten Seite.
 
 ### E-Mail über Home Assistant senden
 

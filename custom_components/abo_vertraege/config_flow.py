@@ -101,7 +101,9 @@ def _schema(hass: HomeAssistant, werte: dict[str, Any], mit_name: bool) -> vol.S
     return vol.Schema(felder)
 
 
-def _pruefen(hass: HomeAssistant, eingabe: dict[str, Any]) -> dict[str, str]:
+def _pruefen(
+    hass: HomeAssistant, eingabe: dict[str, Any], kontonamen: tuple[str, ...] = ()
+) -> dict[str, str]:
     fehler: dict[str, str] = {}
     eingabe[CONF_PERSONEN] = logic.personen_liste(eingabe.get(CONF_PERSONEN, []))
     aus_ha = ha_personen(hass) if eingabe.get(CONF_HA_PERSONEN) else []
@@ -123,7 +125,9 @@ def _pruefen(hass: HomeAssistant, eingabe: dict[str, Any]) -> dict[str, str]:
             namen = list(anteile) or aus_ha or eingabe[CONF_PERSONEN]
             if len(namen) < 2:
                 fehler[CONF_ANTEILE] = "zu_wenig_personen"
-            elif konto in namen:
+            elif any(n.casefold() in kontonamen for n in namen):
+                fehler[CONF_ANTEILE] = "name_ist_konto"
+            elif konto in namen or konto.casefold() in kontonamen:
                 fehler[CONF_KONTO] = "konto_name"
     return fehler
 
@@ -159,7 +163,11 @@ class AboOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         fehler: dict[str, str] = {}
         if user_input is not None:
-            fehler = _pruefen(self.hass, user_input)
+            manager = getattr(self.config_entry, "runtime_data", None)
+            weitere = manager.weitere if manager else []
+            fehler = _pruefen(
+                self.hass, user_input, tuple(k["name"].casefold() for k in weitere)
+            )
             if not fehler:
                 return self.async_create_entry(data=user_input)
         werte = user_input or dict(self.config_entry.options)

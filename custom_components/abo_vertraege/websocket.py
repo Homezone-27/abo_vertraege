@@ -19,7 +19,6 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 
-from . import logic
 from .const import DOMAIN
 from .manager import AboManager
 
@@ -33,7 +32,7 @@ DATEN_ANHAENGE = f"{DOMAIN}_anhaenge"  # Schlüssel -> Pfad, nur während des Ve
 def async_register(hass: HomeAssistant) -> None:
     """Befehle anmelden (einmal pro Home Assistant)."""
     hass.data.setdefault(DATEN_ANHAENGE, {})
-    for befehl in (ws_konto_lesen, ws_konto_speichern, ws_mail_ziele, ws_mail_senden):
+    for befehl in (ws_konto_lesen, ws_konten_speichern, ws_mail_ziele, ws_mail_senden):
         websocket_api.async_register_command(hass, befehl)
 
 
@@ -59,32 +58,62 @@ def _manager(
 )
 @callback
 def ws_konto_lesen(hass, connection, msg) -> None:
-    """Empfänger der Überweisung lesen."""
+    """Kontodaten aller Konten lesen."""
     if manager := _manager(hass, connection, msg, POLICY_READ):
-        leer = {"inhaber": "", "iban": "", "zweck": ""}
-        connection.send_result(msg["id"], {**leer, **manager.konto})
+        connection.send_result(msg["id"], _konten(manager))
+
+
+def _konten(manager: AboManager) -> dict[str, Any]:
+    leer = {"inhaber": "", "iban": "", "zweck": ""}
+    return {**leer, **manager.konto, "weitere": manager.weitere}
+
+
+def _kontodaten(daten: dict[str, Any]) -> dict[str, Any]:
+    sauber = {k: v.strip() if isinstance(v, str) else v for k, v in daten.items()}
+    sauber["iban"] = re.sub(r"\s", "", sauber["iban"]).upper()
+    return sauber
+
+
+KONTO_FELDER = {
+    vol.Required("inhaber"): vol.All(str, vol.Length(max=70)),
+    vol.Required("iban"): vol.All(str, vol.Length(max=42)),
+    vol.Required("zweck"): vol.All(str, vol.Length(max=100)),
+}
 
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/konto/speichern",
+        vol.Required("type"): f"{DOMAIN}/konten/speichern",
         vol.Required("entity_id"): cv.entity_id,
-        vol.Required("inhaber"): vol.All(str, vol.Length(max=70)),
-        vol.Required("iban"): vol.All(str, vol.Length(max=42)),
-        vol.Required("zweck"): vol.All(str, vol.Length(max=100)),
+        vol.Required("haupt"): vol.Schema(KONTO_FELDER),
+        vol.Required("weitere"): vol.All(
+            [
+                vol.Schema(
+                    {
+                        **KONTO_FELDER,
+                        vol.Required("id"): vol.All(str, vol.Length(max=64)),
+                        vol.Required("name"): vol.All(str, vol.Length(max=50)),
+                        vol.Required("ueberweiser"): [str],
+                    }
+                )
+            ],
+            vol.Length(max=10),
+        ),
     }
 )
 @websocket_api.async_response
-async def ws_konto_speichern(hass, connection, msg) -> None:
-    """Empfänger der Überweisung speichern."""
+async def ws_konten_speichern(hass, connection, msg) -> None:
+    """Hauptkonto und weitere Konten speichern."""
     if not (manager := _manager(hass, connection, msg, POLICY_CONTROL)):
         return
-    iban = re.sub(r"\s", "", msg["iban"]).upper()
-    if iban and not logic.iban_gueltig(iban):
-        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "Die IBAN stimmt nicht")
+    try:
+        await manager.async_konten_speichern(
+            _kontodaten(msg["haupt"]), [_kontodaten(k) for k in msg["weitere"]]
+        )
+    except ValueError as err:
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
         return
-    await manager.async_konto_speichern(msg["inhaber"].strip(), iban, msg["zweck"].strip())
-    connection.send_result(msg["id"], manager.konto)
+    connection.send_result(msg["id"], _konten(manager))
 
 
 @callback

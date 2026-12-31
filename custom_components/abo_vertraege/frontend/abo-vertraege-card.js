@@ -51,7 +51,7 @@ class AboVertraegeCard extends HTMLElement {
   }
   get _zahler() {
     const t = this._teilung;
-    return t ? [...Object.keys(t.anteile), t.konto] : [];
+    return t ? [...Object.keys(t.anteile), t.konto, ...(t.konten || []).map((k) => k.name)] : [];
   }
   get _personen() {
     if (this._config && this._config.personen) return this._config.personen;
